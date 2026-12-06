@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MyDesk",
+  "version": "1.2.0",
+  "identifier": "com.noam2509s.mydesk",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "MyDesk",
+        "url": "index.html",
+        "width": 1120,
+        "height": 740,
+        "minWidth": 880,
+        "minHeight": 580,
+        "center": true,
+        "visible": false
+      },
+      {
+        "label": "popup",
+        "title": "MyDesk Group",
+        "url": "popup.html",
+        "width": 320,
+        "height": 220,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
+        "resizable": false,
+        "shadow": true,
+        "focus": false,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "NOAM2509_S",
+    "copyright": "NOAM2509_S",
+    "shortDescription": "Taskbar folder groups",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "windows": { "nsis": { "installMode": "currentUser", "installerHooks": "./installer-hooks.nsh" } }
+  }
+}

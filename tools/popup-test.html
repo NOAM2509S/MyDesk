@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Test page: shows the MyDesk popup in a browser on a busy background. By NOAM2509_S -->
+<html><head><meta charset="utf-8"><title>popup test</title></head>
+<body>
+<script>
+const params = new URLSearchParams(location.search);
+const fake = n => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="hsl(${(n * 47) % 360},75%,55%)"/></svg>`)}`;
+const cfg = { settings: { popStyle: params.get('style') || 'glass', tint: +(params.get('tint') || 42), theme: params.get('theme') || 'dark', highlight: params.get('hl') || 'none', popSize: params.get('size') || 'normal', anim: 'none' },
+  groups: [{ id: 'g1', name: 'Games', cols: 4, iconSize: 40, labels: true, layout: 'grid', items: [
+    { id: 'a', name: 'Steam', target: 'x', icon: fake(1) }, { id: 'b', name: 'Discord', target: 'x', icon: fake(2) }, { id: 's', kind: 'sep', name: 'Launchers' },
+    { id: 'c', name: 'Minecraft', target: 'x', icon: fake(3) }, { id: 'd', name: 'Epic Games', target: 'x', icon: fake(4) }, { id: 'e', name: 'Lunar', target: 'x', icon: fake(5) }] }] };
+window.__TAURI__ = { core: { invoke: async (c) => c === 'load_config' ? JSON.stringify(cfg) : c === 'popup_take' ? (params.get('id') || 'g1') : c === 'list_apps' ? [{ name: 'Discord', target: 'shell:AppsFolder\\Discord' }, { name: 'Notepad', target: 'shell:AppsFolder\\notepad' }] : c === 'get_icons' ? [] : c === 'accent_colors' ? ['#99ebff', '#4cc2ff', '#0091f8'] : c === 'get_usage' ? {} : null }, event: { listen: () => {} } };
+(async () => {
+  const html = await (await fetch('../ui/popup.html')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  document.head.append(...doc.head.querySelectorAll('style'));
+  document.body.insertAdjacentHTML('beforeend', doc.body.querySelector('#p').outerHTML);
+  document.documentElement.style.cssText = 'background: url(https://picsum.photos/seed/mydesk/1200/800) center/cover, linear-gradient(135deg,#ff6a3d,#7b2ff7 50%,#00c9a7)';
+  const ic = document.createElement('script'); ic.src = '../ui/icons.js';
+  ic.onload = () => { const sc = document.createElement('script'); sc.src = '../ui/popup.js'; document.body.append(sc); };
+  document.body.append(ic);
+  // the real window is blurred by Windows; fake it here
+  setTimeout(() => { const p = document.querySelector('#p'); p.style.top = '60px'; p.style.left = '60px'; p.style.backdropFilter = cfg.settings.popStyle === 'glass' ? 'blur(14px) saturate(1.5)' : 'blur(30px)'; p.style.borderRadius = '12px'; }, 300);
+})();
+</script>
+</body></html>

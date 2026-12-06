@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>MyDesk desktop group</title>
+<meta name="author" content="NOAM2509_S">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; color: #fff; overflow: hidden; user-select: none;
+    font: 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  #box { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: 10px; background: rgba(20, 20, 24, var(--tint, .35)); border: 1px solid rgba(255,255,255,.12); }
+  .hd { height: 34px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; cursor: grab; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .hd b { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,.5); pointer-events: none; }
+  .hd button { border: 0; background: none; color: rgba(255,255,255,.7); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font: inherit; opacity: 0; transition: opacity .15s; }
+  #box:hover .hd button { opacity: 1; }
+  .hd button:hover { background: rgba(255,255,255,.12); color: #fff; }
+  #g { flex: 1; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 2px; align-content: start; }
+  #g::-webkit-scrollbar { width: 8px; } #g::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 8px; }
+  .i { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: 6px; cursor: pointer; }
+  .i:hover { background: rgba(255,255,255,.12); }
+  .i:active { background: rgba(255,255,255,.18); }
+  .i .ic { width: 36px; height: 36px; display: grid; place-items: center; font-size: 30px; line-height: 1; }
+  .i img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+  .i .n { font-size: 12px; max-width: 100%; text-align: center; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 3px rgba(0,0,0,.6); word-break: break-word; }
+  .sep { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 6px 4px 2px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.6); }
+  .sep::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.14); }
+  .emp { grid-column: 1/-1; color: rgba(255,255,255,.6); text-align: center; padding: 18px 6px; }
+  .grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; opacity: 0; }
+  #box:hover .grip { opacity: .6; }
+  .grip::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; }
+  body.collapsed #g, body.collapsed .grip { display: none; }
+  body.collapsed #box { bottom: auto; height: 36px; }
+  /* light theme */
+  body.light { color: #1b1b1b; }
+  body.light #box { background: rgba(250, 250, 250, calc(var(--tint, .35) + .25)); border-color: rgba(0,0,0,.1); }
+  body.light .hd { border-bottom-color: rgba(0,0,0,.07); }
+  body.light .hd b, body.light .i .n { text-shadow: none; }
+  body.light .hd button { color: rgba(0,0,0,.6); } body.light .hd button:hover { background: rgba(0,0,0,.07); color: #000; }
+  body.light .i:hover { background: rgba(0,0,0,.06); }
+  body.light .sep { color: rgba(0,0,0,.5); } body.light .sep::after { background: rgba(0,0,0,.12); }
+  body.light .grip::after { border-color: #000; }
+  /* liquid glass */
+  body.glass #box { background: linear-gradient(160deg, rgba(255,255,255,calc(var(--tint,.35) * .45)), rgba(255,255,255,calc(var(--tint,.35) * .12)) 55%, rgba(255,255,255,calc(var(--tint,.35) * .25)));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.18); border-color: transparent; border-radius: 14px; }
+  body.glass .i { border-radius: 12px; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div class="hd" data-tauri-drag-region><b id="t" data-tauri-drag-region></b><button id="fold" title="Roll up / down">▴</button><button id="ed" title="Edit group">⚙</button></div>
+  <div id="g"></div>
+  <div class="grip" id="grip" title="Resize"></div>
+</div>
+<script src="icons.js"></script>
+<script>
+// MyDesk desktop group - one group shown as a box on the desktop. By NOAM2509_S
+'use strict';
+const T = window.__TAURI__, inv = T.core.invoke, me = T.window.getCurrentWindow();
+const id = new URLSearchParams(location.search).get('id');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let G = null, C = null;
+const iconCache = new Map();
+
+async function load() {
+  const raw = await inv('load_config');
+  C = raw ? JSON.parse(raw) : { settings: {}, groups: [] };
+  G = (C.groups || []).find(g => g.id === id);
+  if (!G) { $('#t').textContent = 'Group removed'; $('#g').innerHTML = ''; return; }
+  const s = C.settings || {};
+  let theme = s.theme || 'system';
+  if (theme === 'system') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.body.classList.toggle('light', theme === 'light');
+  document.body.classList.toggle('glass', s.popStyle === 'glass');
+  document.body.style.setProperty('--tint', (((s.tint ?? 42) / 100) * 0.85).toFixed(2));
+  inv('window_effect', { label: me.label, style: s.popStyle || 'acrylic', light: theme === 'light' }).catch(() => {});
+  document.body.classList.toggle('collapsed', localStorage.getItem('fold-' + id) === '1');
+  $('#fold').textContent = document.body.classList.contains('collapsed') ? '▾' : '▴';
+  $('#t').textContent = G.name;
+  let items = G.items || [];
+  if (G.type === 'folder') {
+    let list = [];
+    try { list = await inv('list_folder', { path: G.folder, limit: G.folderLimit || 24, sort: G.folderSort || 'date' }); } catch { }
+    items = list.map(f => ({ name: f.name, target: f.path, kind: f.dir ? 'folder' : 'file' }));
+    const need = items.filter(i => !iconCache.has(i.target));
+    if (need.length) { const ic = await inv('get_icons', { targets: need.map(i => i.target), size: 48 }); need.forEach((i, k) => iconCache.set(i.target, ic[k] || '')); }
+    items.forEach(i => i.icon = iconCache.get(i.target));
+  }
+  const g = $('#g');
+  if (!items.length) { g.innerHTML = '<div class="emp">Nothing here yet</div>'; return; }
+  g.innerHTML = items.map((it, k) => it.kind === 'sep'
+    ? `<div class="sep">${it.name ? esc(it.name) : ''}</div>`
+    : `<div class="i" data-k="${k}" title="${esc(it.name)}"><div class="ic">${it.emoji ? it.emoji : it.icon ? `<img src="${it.icon}" alt="">` : defaultEmoji(it)}</div><div class="n">${esc(it.name)}</div></div>`).join('');
+  g.querySelectorAll('.i').forEach(el => el.onclick = () => {
+    const it = items[+el.dataset.k];
+    inv('launch', { target: it.target, hide: false, args: it.args || null, admin: !!it.admin }).catch(() => {});
+    if (G.type !== 'folder') inv('bump_usage', { key: `${G.id}:${it.id || it.target}` }).catch(() => {});
+  });
+}
+
+$('#ed').onclick = () => inv('open_manager', { group: id });
+$('#fold').onclick = async () => {
+  const c = !document.body.classList.contains('collapsed');
+  const f = await me.scaleFactor(), sz = await me.innerSize();
+  if (c) localStorage.setItem('h-' + id, String(sz.height / f));
+  folding = true;
+  await me.setSize(new T.dpi.LogicalSize(sz.width / f, c ? 36 : +(localStorage.getItem('h-' + id) || 240)));
+  setTimeout(() => folding = false, 500);
+  document.body.classList.toggle('collapsed', c);
+  localStorage.setItem('fold-' + id, c ? '1' : '0');
+  $('#fold').textContent = c ? '▾' : '▴';
+};
+let folding = false;
+$('#grip').onmousedown = e => { e.preventDefault(); me.startResizeDragging('SouthEast'); };
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// remember where the user puts the box
+let saveT;
+async function remember() {
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    const f = await me.scaleFactor(), p = await me.outerPosition(), sz = await me.innerSize();
+    inv('desk_save', { id, x: p.x / f, y: p.y / f, w: sz.width / f, h: sz.height / f });
+  }, 400);
+}
+me.onMoved(remember);
+me.onResized(() => { if (!folding && !document.body.classList.contains('collapsed')) remember(); });
+T.event.listen('mydesk-config', load);
+me.listen('desk-refresh', load);
+load();
+</script>
+</body>
+</html>

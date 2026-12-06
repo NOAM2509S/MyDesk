@@ -1,0 +1,35 @@
+// Line icons for the MyDesk manager (Fluent-like, 20px grid). By NOAM2509_S
+const ICO = {
+  plus: '<path d="M10 4v12M4 10h12"/>',
+  settings: '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>',
+  help: '<circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.8a2.3 2.3 0 0 1 4.4 1c0 1.5-2.2 1.9-2.2 3.2M10 14.6v.1"/>',
+  play: '<path d="M6.5 4.5v11l9-5.5z"/>',
+  copy: '<rect x="7" y="7" width="9.5" height="9.5" rx="1.5"/><path d="M13 7V4.8c0-.7-.6-1.3-1.3-1.3H4.8c-.7 0-1.3.6-1.3 1.3v6.9c0 .7.6 1.3 1.3 1.3H7"/>',
+  trash: '<path d="M3.5 5.5h13M8 5.5V4c0-.6.4-1 1-1h2c.6 0 1 .4 1 1v1.5M5.2 5.5l.8 10.6c0 .5.5.9 1 .9h6c.5 0 1-.4 1-.9l.8-10.6"/>',
+  pin: '<path d="M12.3 2.8l4.9 4.9-2.4.9-3 3 .4 3.3-1.2 1.2-3.1-3.1-3.6 3.6M6.3 9.5l-3.1-3.1 1.2-1.2 3.3.4 3-3z"/>',
+  check: '<path d="M4 10.5l4 4 8-9"/>',
+  refresh: '<path d="M15.5 4.5v3.6h-3.6"/><path d="M15.3 8A5.7 5.7 0 1 0 15 12.6"/>',
+  app: '<rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/>',
+  file: '<path d="M11.5 2.5H6c-.8 0-1.5.7-1.5 1.5v12c0 .8.7 1.5 1.5 1.5h8c.8 0 1.5-.7 1.5-1.5V6.5z"/><path d="M11.5 2.5v4h4"/>',
+  folder: '<path d="M2.5 6c0-.8.7-1.5 1.5-1.5h3.6l1.8 1.8H16c.8 0 1.5.7 1.5 1.5v7.2c0 .8-.7 1.5-1.5 1.5H4c-.8 0-1.5-.7-1.5-1.5z"/>',
+  globe: '<circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2 2 3 4.6 3 7.5s-1 5.5-3 7.5c-2-2-3-4.6-3-7.5s1-5.5 3-7.5z"/>',
+  taskbar: '<rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M2.5 13h15M6 14.5h1M9.5 14.5h1M13 14.5h1"/>',
+  sep: '<path d="M3 10h14"/><path d="M3 6h5M3 14h5" opacity=".5"/>',
+  edit: '<path d="M13.5 3.5l3 3-9 9H4.5v-3z"/>',
+  x: '<path d="M5 5l10 10M15 5L5 15"/>',
+  warn: '<path d="M10 3l7.5 13h-15z"/><path d="M10 8v3.5M10 13.8v.1"/>',
+  search: '<circle cx="8.8" cy="8.8" r="5.3"/><path d="M12.7 12.7L17 17"/>',
+  keyboard: '<rect x="2.5" y="5" width="15" height="10" rx="1.5"/><path d="M5.5 8h.1M8.5 8h.1M11.5 8h.1M14.5 8h.1M6.5 12h7"/>',
+  download: '<path d="M10 3v9.5M6 9l4 4 4-4M3.5 16.5h13"/>',
+  upload: '<path d="M10 13V3.5M6 7l4-4 4 4M3.5 16.5h13"/>',
+  power: '<path d="M10 2.5v7"/><path d="M6 5.2a6 6 0 1 0 8 0"/>',
+  palette: '<path d="M10 2.5a7.5 7.5 0 0 0 0 15c1 0 1.5-.6 1.5-1.4 0-1.2-1.3-1.4-1.3-2.6 0-.9.7-1.5 1.6-1.5h2c2 0 3.7-1.6 3.7-3.7 0-3.2-3.3-5.8-7.5-5.8z"/><circle cx="6.2" cy="9" r=".9"/><circle cx="9" cy="6" r=".9"/><circle cx="13" cy="6.6" r=".9"/>',
+  window: '<rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M2.5 7h15"/>',
+  open: '<path d="M11 3.5h5.5V9M16.5 3.5L9 11"/><path d="M14.5 12v3c0 .8-.7 1.5-1.5 1.5H5c-.8 0-1.5-.7-1.5-1.5V7c0-.8.7-1.5 1.5-1.5h3"/>',
+  shield: '<path d="M10 2.5l6 2.3v4.6c0 3.8-2.6 6.6-6 8.1-3.4-1.5-6-4.3-6-8.1V4.8z"/>',
+  sort: '<path d="M6 3.5v13M3 13.5l3 3 3-3M14 16.5v-13M11 6.5l3-3 3 3"/>',
+  live: '<path d="M2.5 6c0-.8.7-1.5 1.5-1.5h3.6l1.8 1.8H16c.8 0 1.5.7 1.5 1.5v7.2c0 .8-.7 1.5-1.5 1.5H4c-.8 0-1.5-.7-1.5-1.5z"/><path d="M8 11.5l1.5 1.5 3-3"/>',
+};
+function ico(name, size = 18) {
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[name] || ''}</svg>`;
+}

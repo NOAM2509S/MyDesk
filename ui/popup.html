@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>MyDesk Group</title>
+<meta name="author" content="NOAM2509_S">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; color: #eef1f8; overflow: hidden; user-select: none;
+    font: 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  #p { position: absolute; top: 0; left: 0; padding: 10px 12px 12px; }
+  body.solid #p { background: #1a1d27; }
+  body.blur #p { background: rgba(26, 29, 40, var(--tint, .42)); }
+  body.solid, body.solid html { background: #1a1d27; }
+  .hd { display: flex; align-items: center; gap: 6px; height: 30px; margin-bottom: 6px; padding: 0 2px; }
+  .hd b { flex: 1; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hd button { border: 0; background: none; color: #c8cde0; font: inherit; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+  .hd button:hover { background: rgba(255,255,255,.1); color: #fff; }
+  #g { display: grid; gap: 4px; }
+  .i { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 9px 4px 8px; border-radius: 9px; cursor: pointer; position: relative; transition: background .1s, transform .08s; }
+  .i:hover, .i.sel { background: rgba(255,255,255,.1); }
+  .i:active { transform: scale(.95); background: rgba(255,255,255,.16); }
+  .i .ic { display: grid; place-items: center; line-height: 1; }
+  .i img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .i .n { font-size: 12px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; color: #e4e8f3; }
+  .i .k { position: absolute; top: 3px; inset-inline-start: 6px; font-size: 9.5px; color: rgba(255,255,255,.35); }
+  body.list .i { flex-direction: row; justify-content: flex-start; padding: 6px 10px; gap: 10px; }
+  body.list .i .n { text-align: start; font-size: 13px; }
+  body.list .i .k { position: static; order: 3; margin-inline-start: auto; }
+  .emp { text-align: center; color: #9aa1b8; padding: 16px 8px; line-height: 1.6; }
+  .emp button { margin-top: 8px; border: 0; border-radius: 8px; padding: 7px 14px; background: #6f8cff; color: #fff; font: inherit; cursor: pointer; }
+  /* open animations (Settings) */
+  .an-slide.in #g, .an-slide.in .hd { animation: up .2s cubic-bezier(.2,.8,.3,1); }
+  .an-zoom.in #p { animation: zoom .2s cubic-bezier(.2,.8,.3,1); transform-origin: 50% 100%; }
+  .an-pop.in .i { animation: pop .32s cubic-bezier(.3,1.6,.5,1) backwards; }
+  .an-pop.in .i:nth-child(2) { animation-delay: .02s } .an-pop.in .i:nth-child(3) { animation-delay: .04s } .an-pop.in .i:nth-child(4) { animation-delay: .06s }
+  .an-pop.in .i:nth-child(5) { animation-delay: .08s } .an-pop.in .i:nth-child(6) { animation-delay: .1s } .an-pop.in .i:nth-child(n+7) { animation-delay: .12s }
+  .an-fade.in #p { animation: fade .22s ease-out; }
+  @keyframes up { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes zoom { from { opacity: 0; transform: scale(.9); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } }
+  @keyframes fade { from { opacity: 0; } }
+  /* themes (Settings) */
+  body.th-light { color: #1b1d24; }
+  body.th-light.blur #p { background: rgba(248, 249, 252, calc(var(--tint, .42) + .2)); }
+  body.th-light.solid #p, body.th-light.solid { background: #f6f7fa; }
+  body.th-light .i:hover, body.th-light .i.sel { background: rgba(0,0,0,.07); }
+  body.th-light .i .n { color: #22252e; }
+  body.th-light .i .k { color: rgba(0,0,0,.35); }
+  body.th-light .hd button { color: #444a5c; }
+  body.th-light .hd button:hover { background: rgba(0,0,0,.08); color: #000; }
+  body.th-light .emp { color: #5c6275; }
+  body.th-accent.blur #p { background: linear-gradient(135deg, rgba(111,140,255,.55), rgba(69,180,247,.42)); }
+  body.th-accent.solid #p, body.th-accent.solid { background: linear-gradient(135deg, #4f6fe8, #2f97d8); }
+  body.th-accent .i:hover, body.th-accent .i.sel { background: rgba(255,255,255,.2); }
+  .hd .q { color: #8fb0ff; }
+  body.th-light .hd .q { color: #2f5bd8; }
+  .i .adm { position: absolute; top: 2px; inset-inline-end: 4px; font-size: 10px; }
+  .sep { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 6px 4px 2px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.55); }
+  .sep::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.12); }
+  body.th-light .sep { color: rgba(0,0,0,.5); } body.th-light .sep::after { background: rgba(0,0,0,.12); }
+  .menu { display: flex; flex-direction: column; gap: 2px; padding: 2px 0; }
+  .menu button { text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  .menu button:hover { background: rgba(255,255,255,.1); }
+  body.th-light .menu button:hover { background: rgba(0,0,0,.07); }
+  .back { cursor: pointer; font-size: 18px; padding: 0 6px 0 2px; opacity: .7; }
+  .back:hover { opacity: 1; }
+
+  /* ---- Liquid Glass ---- */
+  /* clear glass: no blur under the window, so the page carries the tint, the bright rim and the shine */
+  body.fx-glass #p { border-radius: 16px;
+    background: linear-gradient(165deg, rgba(250,251,255,calc(.5 + var(--tint,.42) * .4)), rgba(244,246,252,calc(.42 + var(--tint,.42) * .4)) 45%, rgba(250,251,255,calc(.48 + var(--tint,.42) * .4)));
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.35), inset 1px 0 0 rgba(255,255,255,.4), inset -1px 0 0 rgba(255,255,255,.25), inset 0 0 22px rgba(255,255,255,.12); }
+  body.fx-glass.th-dark #p, body.fx-glass.th-accent #p { background: linear-gradient(165deg, rgba(60,64,80,calc(.55 + var(--tint,.42) * .4)), rgba(18,20,28,calc(.62 + var(--tint,.42) * .35)) 50%, rgba(40,44,60,calc(.58 + var(--tint,.42) * .4))); }
+  body.fx-glass.rd-small #p { border-radius: 8px; } body.fx-glass.rd-square #p { border-radius: 0; }
+  body.fx-glass #p::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(130% 70% at 12% -12%, rgba(255,255,255,.38), transparent 52%), radial-gradient(90% 50% at 100% 110%, rgba(255,255,255,.14), transparent 60%); }
+  body.fx-glass #p > * { position: relative; z-index: 1; }
+  body.fx-glass .i { border-radius: 14px; }
+  body.fx-glass .i:hover, body.fx-glass .i.sel { background: rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.16); }
+  body.fx-glass .i .n, body.fx-glass .hd b { text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+  body.fx-glass.th-light .i .n, body.fx-glass.th-light .hd b { text-shadow: 0 1px 2px rgba(255,255,255,.6); }
+  body.fx-glass .i img { filter: drop-shadow(0 3px 6px rgba(0,0,0,.25)); }
+  /* ---- highlight color ---- */
+  body.hl .i.sel, body.hl .i:hover { background: color-mix(in srgb, var(--acc) 32%, transparent); }
+  body.hl .hd .q { color: var(--acc); }
+  /* ---- sizes ---- */
+  body.sz-compact #p { padding: 6px 8px 8px; } body.sz-compact .hd { height: 24px; margin-bottom: 2px; }
+  body.sz-compact .i { padding: 6px 3px 5px; gap: 4px; } body.sz-compact .i .n { font-size: 11px; }
+  body.sz-large { font-size: 14.5px; } body.sz-large #p { padding: 14px 16px 16px; } body.sz-large .i { padding: 12px 6px 10px; gap: 8px; } body.sz-large .i .n { font-size: 13.5px; }
+  body.notitle .hd { display: none; } body.notitle.searching .hd, body.notitle.inmenu .hd { display: flex; }
+  body.nonum .i .k { display: none; }
+  /* ---- quick search (Spotlight style) ---- */
+  body.spot .hd { height: 46px; margin-bottom: 8px; padding: 0 6px; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  body.th-light.spot .hd { border-color: rgba(0,0,0,.1); }
+  body.spot .hd b { font-size: 20px; font-weight: 400; }
+  body.spot .hd .ph { opacity: .45; }
+  body.spot .hd .car { display: inline-block; width: 1.5px; height: 22px; margin-left: 1px; vertical-align: -4px; background: currentColor; animation: car 1s steps(1) infinite; }
+  @keyframes car { 50% { opacity: 0; } }
+  body.spot .hd svg { flex: none; opacity: .7; }
+  body.spot .hd button { display: none; }
+  body.appmenu .hd button { display: none; }
+  #note { width: 100%; height: 240px; resize: none; border: 0; outline: 0; border-radius: 8px; padding: 10px 12px; font: 13.5px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif; background: rgba(255,255,255,.07); color: inherit; }
+  body.th-light #note { background: rgba(0,0,0,.04); }
+  .noteFoot { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px 0; font-size: 11.5px; opacity: .65; }
+  .noteFoot button, .cRow { border: 0; background: rgba(255,255,255,.08); color: inherit; font: inherit; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  body.th-light .noteFoot button, body.th-light .cRow { background: rgba(0,0,0,.05); }
+  .swatchBig { height: 90px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.3); margin-bottom: 8px; }
+  .cRow { display: flex; justify-content: space-between; width: 100%; padding: 8px 10px; margin-bottom: 4px; font-size: 13px; }
+  .cRow:hover { background: rgba(255,255,255,.16); } body.th-light .cRow:hover { background: rgba(0,0,0,.09); }
+  body.spot #g { height: 376px; align-content: start; }
+  body.spot .i { height: 44px; padding: 5px 10px; }
+  body.spot .i .n { flex: 1; }
+  body.spot .i .sub { font-size: 11.5px; opacity: .5; white-space: nowrap; }
+  body.spot .i .ic svg, .i .ic svg { width: 78%; height: 78%; }
+  body.spot .shead { grid-column: 1 / -1; font-size: 11.5px; font-weight: 600; opacity: .5; padding: 4px 10px 2px; }
+  /* animation speed */
+  .in #g, .in .hd, .in #p, .in .i { animation-duration: calc(.22s * var(--as, 1)) !important; }
+</style>
+</head>
+<body>
+<div id="p"><div class="hd"><b id="t"></b><button id="all" title="Open all">⧉</button><button id="ed" title="Edit group">⚙</button></div><div id="g"></div></div>
+<script src="icons.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

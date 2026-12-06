@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>MyDesk dock</title>
+<meta name="author" content="NOAM2509_S">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; font: 12px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  /* the window is a bit bigger than the bar, so icons have room to grow */
+  #wrap { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 10px 8px; }
+  body.v #wrap { flex-direction: column; justify-content: center; padding: 10px 0 10px 8px; align-items: flex-start; }
+  body.right #wrap { align-items: flex-end; padding: 10px 8px 10px 0; }
+  body.top #wrap { align-items: flex-start; padding: 8px 10px 0; }
+  /* in place of the taskbar the dock sits right on the screen edge */
+  body.rep #bar { padding: 4px 8px; border-radius: 14px; } body.rep.v #bar, body.rep.right #bar { padding: 8px 4px; }
+  body.rep #wrap { padding-bottom: 2px; } body.rep .dot { bottom: -4px; } body.rep.v #wrap { padding-left: 4px; } body.rep.right #wrap { padding-right: 4px; } body.rep.top #wrap { padding-top: 4px; }
+  #bar { flex: none; display: flex; align-items: flex-end; gap: var(--gap, 6px); padding: 7px 9px 9px; border-radius: 20px; position: relative;
+    background: linear-gradient(170deg, rgba(255,255,255,.3), rgba(255,255,255,.12) 50%, rgba(255,255,255,.2));
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), inset 0 0 0 1px rgba(255,255,255,.22), 0 12px 34px rgba(0,0,0,.3);
+    transition: transform .2s cubic-bezier(.2,.8,.3,1), opacity .2s; }
+  body.dark #bar { background: linear-gradient(170deg, rgba(70,74,90,.62), rgba(24,26,34,.7) 55%, rgba(50,54,70,.62)); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.1), 0 12px 34px rgba(0,0,0,.4); }
+  /* "White background" setting: soft white with a touch of blue, readable on any wallpaper */
+  body.white #bar { background: linear-gradient(180deg, rgba(240,247,253,.92), rgba(226,239,251,.9));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(30,60,100,.1), 0 8px 26px rgba(20,40,80,.22); }
+  body.v #bar { flex-direction: column; align-items: flex-start; padding: 9px 9px 9px 7px; }
+  body.right #bar { align-items: flex-end; padding: 9px 7px 9px 9px; }
+  body.top #bar { align-items: flex-start; padding: 9px 9px 7px; }
+  body.hiding #bar { opacity: 0; transform: translateY(14px); }
+  body.v.hiding #bar { transform: translateX(-14px); } body.right.hiding #bar { transform: translateX(14px); } body.top.hiding #bar { transform: translateY(-14px); }
+  .d { width: var(--s, 48px); height: var(--s, 48px); position: relative; z-index: 0; cursor: pointer; flex: none; }
+  .d img, .d .win { scale: var(--k, 1); transform-origin: 50% 100%; transition: scale .16s cubic-bezier(.2,.8,.3,1.2); }
+  body.v .d img, body.v .d .win { transform-origin: 0 50%; } body.right .d img, body.right .d .win { transform-origin: 100% 50%; } body.top .d img, body.top .d .win { transform-origin: 50% 0; }
+  .d img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 7px rgba(0,0,0,.32)); pointer-events: none; }
+  .d:active img { filter: brightness(.75) drop-shadow(0 4px 7px rgba(0,0,0,.32)); }
+  .d.bnc img { animation: bnc .62s cubic-bezier(.3,.6,.4,1) 3; }
+  body.v .d.bnc img { animation-name: bncL; } body.right .d.bnc img { animation-name: bncR; } body.top .d.bnc img { animation-name: bncT; }
+  @keyframes bnc { 0%, 100% { translate: 0 0; } 45% { translate: 0 -42%; } }
+  @keyframes bncL { 0%, 100% { translate: 0 0; } 45% { translate: 42% 0; } }
+  @keyframes bncR { 0%, 100% { translate: 0 0; } 45% { translate: -42% 0; } }
+  @keyframes bncT { 0%, 100% { translate: 0 0; } 45% { translate: 0 42%; } }
+  .tip { position: absolute; left: 50%; bottom: calc(100% * var(--k, 1) + 10px); transform: translateX(-50%); background: rgba(28,28,32,.92); color: #fff; padding: 4px 10px; border-radius: 7px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .1s; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  body.light .tip { background: rgba(250,250,252,.96); color: #111; }
+  body.top .tip { bottom: auto; top: calc(100% * var(--k, 1) + 10px); }
+  body.v .tip { left: calc(100% * var(--k, 1) + 10px); bottom: auto; top: 50%; transform: translateY(-50%); }
+  body.right .tip { left: auto; right: calc(100% * var(--k, 1) + 10px); }
+  .d:hover .tip { opacity: 1; }
+  .dot { position: absolute; bottom: -7px; left: 50%; width: 6px; height: 4px; margin-left: -3px; border-radius: 3px; background: rgba(255,255,255,.9); box-shadow: 0 0 6px rgba(255,255,255,.6); display: none; transition: width .2s, margin .2s, background .2s; }
+  .d.front .dot { width: 18px; margin-left: -9px; background: #4cc2ff; box-shadow: 0 0 8px rgba(76,194,255,.8); }
+  body.light .d.front .dot { background: #005fb8; box-shadow: none; }
+  body.v .d.front .dot { width: 4px; height: 18px; margin-top: -9px; }
+  .d.run::after { content: ""; position: absolute; inset: -3px; border-radius: 26%; background: rgba(255,255,255,.08); z-index: -1; }
+  .d.front::after { background: rgba(255,255,255,.16); }
+  body.light .d.run::after { background: rgba(0,0,0,.05); } body.light .d.front::after { background: rgba(0,0,0,.09); }
+  body.light .dot { background: rgba(0,0,0,.6); }
+  body.top .dot { bottom: auto; top: -7px; }
+  body.v .dot { bottom: auto; left: -6px; top: 50%; margin: -2px 0 0; width: 4px; height: 6px; } body.right .dot { left: auto; right: -6px; }
+  .d.run .dot { display: block; }
+  .sp { flex: none; width: 1px; align-self: stretch; margin: 4px 3px; background: rgba(255,255,255,.35); }
+  body.light .sp { background: rgba(0,0,0,.18); }
+  body.v .sp { width: auto; height: 1px; margin: 3px 4px; }
+  .grp { display: flex; align-items: inherit; gap: var(--gap, 6px); flex-direction: inherit; }
+  .grp.none, .grp:empty { display: none; }
+  .grp.none + .sp, .sp:has(+ .grp:empty), .sp:has(+ .grp.none) { display: none; }
+  .win { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 22%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  body.light .win { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .win svg { width: 52%; height: 52%; pointer-events: none; }
+  .tray { display: flex; align-items: center; gap: 2px; align-self: center; color: #fff; }
+  body.light .tray { color: #111; }
+  body.v .tray { flex-direction: column; }
+  .tray button { border: 0; background: none; color: inherit; font: inherit; border-radius: 10px; padding: 6px 8px; cursor: pointer; display: grid; place-items: center; }
+  .tray button:hover { background: rgba(255,255,255,.16); }
+  body.light .tray button:hover { background: rgba(0,0,0,.06); }
+  .clock { line-height: 1.15; text-align: center; }
+  .clock b { font-weight: 600; font-size: 12.5px; } .clock small { font-size: 11px; opacity: .75; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="bar"></div></div>
+<script src="icons.js"></script>
+<script>
+// MyDesk dock - groups and apps at the edge of the screen, Mac style. By NOAM2509_S
+'use strict';
+const T = window.__TAURI__, inv = T.core.invoke, me = T.window.getCurrentWindow();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let C = null, D = {}, size = 48, mag = 1.6, pos = 'bottom', visible = true;
+let folderIcon = null, PINS = [], OPEN_KEY = '';
+const ICON = {};
+const WIN_LOGO = '<svg viewBox="0 0 24 24"><path fill="#4cc2ff" d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>';
+const TRAY_ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r="1" fill="currentColor"/></svg>';
+
+async function load() {
+  const raw = await inv('load_config');
+  C = raw ? JSON.parse(raw) : { settings: {}, groups: [] };
+  const s = C.settings || {};
+  D = (s.extras && s.extras.dock) || {};
+  size = D.size || 48;
+  if (D.replace) size = Math.min(size, 38);
+  mag = D.magnify === false ? 1 : (D.magAmount || 1.6);
+  let theme = s.theme || 'system';
+  if (theme === 'system') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  pos = D.pos || 'bottom';
+  document.body.className = (D.replace ? 'rep ' : '') + (D.white !== false ? 'white light ' : theme === 'light' ? 'light ' : 'dark ') + (pos === 'left' ? 'v' : pos === 'right' ? 'v right' : pos === 'top' ? 'top' : '');
+  document.body.style.setProperty('--s', size + 'px');
+  document.body.style.setProperty('--gap', Math.round(size * 0.16) + 'px');
+  const ids = Array.isArray(D.groups) && D.groups.length ? D.groups : (C.groups || []).map(g => g.id);
+  const groups = D.showGroups === false ? [] : ids.map(i => (C.groups || []).find(g => g.id === i)).filter(Boolean);
+  // the apps pinned on the Windows taskbar, in the dock
+  const allPins = D.taskbarApps === false ? [] : await inv('list_taskbar_pins').catch(() => []);
+  const byId = new Map((C.groups || []).map(g => [g.id, g]));
+  const pinnedGroups = new Set(allPins.filter(p => p.group && byId.has(p.group)).map(p => p.group));
+  PINS = allPins.filter(p => !p.group || byId.has(p.group));
+  const px = Math.round(size * mag * devicePixelRatio);
+  const parts = [];
+  if (D.replace) parts.push(`<div class="d sys" data-k="start"><div class="win">${WIN_LOGO}</div><span class="tip">Start</span></div>`);
+  const loose = groups.filter(g => !pinnedGroups.has(g.id) || D.showGroups === false);
+  const gIcon = {};
+  await Promise.all([...groups, ...[...pinnedGroups].map(id => byId.get(id))].map(async g => { if (!gIcon[g.id]) gIcon[g.id] = await groupIconURL(g, px); }));
+  if (loose.length) {
+    const icons = loose.map(g => gIcon[g.id]);
+    parts.push(loose.map((g, i) => `<div class="d" data-id="${g.id}"><img src="${icons[i]}" alt=""><span class="tip">${esc(g.name)}</span></div>`).join(''));
+  }
+  if (PINS.length) {
+    const miss = PINS.filter(a => !a.group && !ICON[a.target]);
+    if (miss.length) { const ic = await inv('get_icons', { targets: miss.map(a => a.target), size: 96 }).catch(() => []); miss.forEach((a, i) => ICON[a.target] = ic[i] || ''); }
+    parts.push(PINS.map(a => a.group ? `<div class="d" data-id="${a.group}"><img src="${gIcon[a.group]}" alt=""><span class="tip">${esc(byId.get(a.group).name)}</span></div>`
+      : `<div class="d app" data-t="${esc(a.target)}"><img src="${ICON[a.target] || ''}" alt=""><span class="tip">${esc(a.name)}</span><i class="dot"></i></div>`).join(''));
+  }
+  // open apps that are not pinned show up here while they run (like on a Mac)
+  parts.push('<div id="open" class="grp"></div>');
+  if (D.downloads) {
+    if (!folderIcon) {
+      const path = await inv('known_folder', { name: 'downloads' }).catch(() => null);
+      folderIcon = path ? (await inv('get_icons', { targets: [path], size: 96 }).catch(() => []))[0] : '';
+    }
+    parts.push(`<div class="d" data-id="__downloads__"><img src="${folderIcon || ''}" alt=""><span class="tip">Downloads</span></div>`);
+  }
+  if (D.trash) {
+    if (!ICON.__bin) ICON.__bin = (await inv('get_icons', { targets: ['::{645FF040-5081-101B-9F08-00AA002F954E}'], size: 96 }).catch(() => []))[0] || '';
+    parts.push(`<div class="d bin" data-k="bin"><img src="${ICON.__bin}" alt=""><span class="tip">Recycle Bin</span></div>`);
+  }
+  if (D.replace) parts.push(`<div class="tray"><button data-k="quick" title="Wi-Fi, sound and battery">${TRAY_ICO}</button><button data-k="notes" class="clock" title="Calendar and notifications"><b id="time"></b><small id="date"></small></button></div>`);
+  const bar = $('#bar');
+  bar.innerHTML = parts.join('<div class="sp"></div>');
+  wire(bar);
+  tickClock();
+  OPEN_KEY = '';
+  await pollRunning();
+  layout();
+}
+function wire(root) {
+  root.querySelectorAll('.d').forEach(el => el.onclick = () => el.dataset.k === 'bin' ? inv('launch', { target: 'shell:RecycleBinFolder', hide: false }) : el.dataset.k ? inv('dock_key', { what: el.dataset.k }) : el.dataset.t ? openApp(el) : openGroup(el));
+  root.querySelectorAll('.tray button').forEach(b => b.onclick = () => inv('dock_key', { what: b.dataset.k }));
+}
+// tell MyDesk how big the dock is (room for the grow effect and the bounce included)
+function layout() {
+  const bar = $('#bar');
+  const v = pos === 'left' || pos === 'right';
+  document.body.style.setProperty('--s', size + 'px'); document.body.style.setProperty('--gap', Math.round(size * 0.16) + 'px');
+  const room = (v ? screen.height : screen.width) - 60 - Math.ceil(size * (mag - 1));
+  let r = bar.getBoundingClientRect();
+  let len = v ? r.height : r.width;
+  if (len > room) {
+    const fit = Math.max(18, Math.floor(size * room / len));
+    document.body.style.setProperty('--s', fit + 'px');
+    document.body.style.setProperty('--gap', Math.round(fit * 0.16) + 'px');
+    r = bar.getBoundingClientRect();
+  }
+  const extra = Math.ceil(size * Math.max(mag - 1, 0.45)) + 34;
+  const side = Math.ceil(size * (mag - 1) / 2) + 20; // room for the end icons to grow
+  const W = Math.ceil(r.width) + (v ? extra : side * 2), H = Math.ceil(r.height) + (v ? side * 2 : extra);
+  // where the bar will sit inside the window (the rest of the window lets clicks through)
+  const cs = getComputedStyle($('#wrap'));
+  const pad = parseFloat(pos === 'top' ? cs.paddingTop : pos === 'left' ? cs.paddingLeft : pos === 'right' ? cs.paddingRight : cs.paddingBottom) || 0;
+  const hit = pos === 'left' ? [pad, (H - r.height) / 2, r.width, r.height]
+    : pos === 'right' ? [W - pad - r.width, (H - r.height) / 2, r.width, r.height]
+    : pos === 'top' ? [(W - r.width) / 2, pad, r.width, r.height]
+    : [(W - r.width) / 2, H - pad - r.height, r.width, r.height];
+  inv('dock_layout', { w: W, h: H, bar: v ? r.width : r.height, hit });
+}
+function tickClock() {
+  const t = $('#time'); if (!t) return;
+  const d = new Date();
+  t.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  $('#date').textContent = d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+setInterval(tickClock, 10000);
+
+function openGroup(el) { return openAt(el, el.dataset.id); }
+async function openAt(el, id) {
+  const f = await me.scaleFactor(), p = await me.outerPosition(), r = el.getBoundingClientRect();
+  const side = { bottom: 'above', top: 'below', left: 'right', right: 'left' }[pos];
+  const x = Math.round(p.x + (pos === 'left' ? r.right : pos === 'right' ? r.left : r.left + r.width / 2) * f);
+  const y = Math.round(p.y + (pos === 'bottom' ? r.top : pos === 'top' ? r.bottom : r.top + r.height / 2) * f);
+  inv('open_group_at', { id, x, y, side });
+}
+
+// like a Mac: open apps come to the front, closed ones start (and bounce while they load)
+async function openApp(el) {
+  const t = el.dataset.t;
+  // not open yet (no dot): start it right away
+  let r = el.classList.contains('run') ? await inv('dock_activate', { target: t }).catch(() => 'launch') : 'launch';
+  if (r === 'launch') { inv('launch', { target: t, hide: false }).catch(() => {}); r = 'launched'; }
+  if (r === 'launched') {
+    if (D.bounce !== false) { el.classList.remove('bnc'); void el.offsetWidth; el.classList.add('bnc'); setTimeout(() => el.classList.remove('bnc'), 1900); }
+    setTimeout(pollRunning, 2500);
+  } else setTimeout(pollRunning, 400);
+}
+
+// dots under open apps, and open apps that are not pinned added at the end
+async function pollRunning() {
+  const els = [...document.querySelectorAll('#bar > .d.app')];
+  const res = await inv('dock_running', { pins: els.map(el => el.dataset.t) }).catch(() => null);
+  if (!res) return;
+  const show = D.running !== false;
+  els.forEach((el, i) => { el.classList.toggle('run', show && !!res.pins[i]); el.classList.toggle('front', show && !!res.front[i]); });
+  res.extra.forEach(o => { const el = document.querySelector(`#open .d[data-t="${CSS.escape(o.exe)}"]`); if (el) el.classList.toggle('front', show && o.front); });
+  const extra = D.showOpen === false ? [] : res.extra;
+  const key = extra.map(o => o.exe).join('|');
+  if (key === OPEN_KEY) return;
+  const fronts = new Set(extra.filter(o => o.front).map(o => o.exe));
+  OPEN_KEY = key;
+  extra.forEach(o => { if (o.icon) ICON[o.exe] = o.icon; });
+  const miss = extra.filter(o => ICON[o.exe] === undefined);
+  if (miss.length) { const ic = await inv('get_icons', { targets: miss.map(o => o.exe), size: 96 }).catch(() => []); miss.forEach((o, i) => ICON[o.exe] = ic[i] || ''); }
+  const box = $('#open'); if (!box) return;
+  box.innerHTML = extra.map(o => `<div class="d app ${show ? 'run' : ''} ${show && fronts.has(o.exe) ? 'front' : ''}" data-t="${esc(o.exe)}"><img src="${ICON[o.exe] || ''}" alt=""><span class="tip">${esc(o.title || o.exe.split('\\').pop())}</span><i class="dot"></i></div>`).join('');
+  box.classList.toggle('none', !extra.length);
+  wire(box);
+  layout();
+}
+setInterval(() => { if (visible && !document.hidden) pollRunning(); }, 1500);
+
+// grow: only the icon the mouse is really on (not near it, not the empty space above the bar)
+document.addEventListener('mousemove', e => {
+  if (mag <= 1) return;
+  const on = e.target.closest ? e.target.closest('.d') : null;
+  document.querySelectorAll('.d').forEach(el => el.style.setProperty('--k', el === on ? String(mag) : '1'));
+});
+document.addEventListener('mouseleave', () => document.querySelectorAll('.d').forEach(el => el.style.removeProperty('--k')));
+// right-click: actions for an app (open, close, minimize...), edit for a group
+document.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const el = e.target.closest('.d');
+  if (el && el.dataset.t) openAt(el, '__app__:' + el.querySelector('.tip').textContent + '\u0001' + el.dataset.t + '\u0001' + (el.classList.contains('run') ? '1' : '0'));
+  else if (el && el.dataset.id && !el.dataset.id.startsWith('__')) inv('open_manager', { group: el.dataset.id });
+  else inv('open_manager', { group: null });
+});
+// scroll on the dock: volume up / down
+let wheelT = 0;
+document.addEventListener('wheel', e => {
+  if (D.wheelVolume === false) return;
+  const now = Date.now(); if (now - wheelT < 40) return; wheelT = now;
+  inv('dock_key', { what: e.deltaY < 0 ? 'volup' : 'voldown' });
+}, { passive: true });
+me.listen('dock-hiding', () => { visible = false; document.body.classList.add('hiding'); });
+me.listen('dock-shown', () => { visible = true; document.body.classList.remove('hiding'); pollRunning(); });
+me.listen('dock-refresh', load);
+// the mouse left the bar: nothing stays grown
+me.listen('dock-leave', () => document.querySelectorAll('.d').forEach(el => el.style.setProperty('--k', '1')));
+T.event.listen('mydesk-config', load);
+load();
+</script>
+</body>
+</html>
