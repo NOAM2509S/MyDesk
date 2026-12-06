@@ -6,6 +6,10 @@
 
 **Taskbar groups, a Mac-style dock and quick search for Windows 11.**
 
+Group your taskbar icons into folders, swap the taskbar for a dock like on a Mac, and open any app with a shortcut. Free and open source.
+
+[Website](https://noam2509s.github.io/MyDesk/) · [Download](https://github.com/NOAM2509S/MyDesk/releases/latest)
+
 [![Latest release](https://img.shields.io/github/v/release/NOAM2509S/MyDesk?style=flat-square&label=release&color=0078d4)](https://github.com/NOAM2509S/MyDesk/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/NOAM2509S/MyDesk/total?style=flat-square&color=0078d4)](https://github.com/NOAM2509S/MyDesk/releases)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4?style=flat-square)](#install)
