@@ -9,4 +9,8 @@
     <image:image><image:loc>https://noam2509s.github.io/MyDesk/manager.png</image:loc></image:image>
     <image:image><image:loc>https://noam2509s.github.io/MyDesk/extras.png</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://noam2509s.github.io/MyDesk/llms.txt</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
 </urlset>

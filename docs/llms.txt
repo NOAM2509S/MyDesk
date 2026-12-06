@@ -1,0 +1,47 @@
+# MyDesk
+
+> MyDesk is a free, open-source app for Windows 11 that groups taskbar icons into folders, can replace the Windows taskbar with a Mac-style dock, and adds quick search and other small tools. Made by NOAM2509_S. MIT license.
+
+- Website: https://noam2509s.github.io/MyDesk/
+- Download (latest installer): https://github.com/NOAM2509S/MyDesk/releases/latest
+- Source code: https://github.com/NOAM2509S/MyDesk
+- Current version: 1.2.1
+- Platform: Windows 11, 64-bit. Installer is about 2.5 MB. Built with Tauri 2 and Rust.
+- Price: free.
+
+## What it does
+
+### Taskbar groups
+A group is one taskbar button that opens a small window with apps, games, files, folders and websites inside. Users make a group from scratch, from apps already on the taskbar, or from a suggestion (Games, Browsers, Chat) based on what is installed. Items open with the mouse, with keys 1-9 and arrows, or by typing to search. Right-click an item to run it as administrator, open its folder or copy its path. Each group can have its own icon (made from the apps inside, an emoji or a picture), colors, grid or list layout and a keyboard shortcut.
+
+To put a group on the taskbar: open it in MyDesk, click "Pin to taskbar", then right-click the shortcut File Explorer shows and choose "Pin to taskbar". Windows does not let apps pin themselves, so this one step is manual.
+
+### Extras (all off until turned on, in the Extras page)
+- Dock: the taskbar apps in a Mac-style bar, in the same order as the taskbar. A dot under open apps, a line under the active one. Click to bring an app to the front, click again to minimize, right-click for more. It can replace the Windows taskbar (with Start button, clock and tray), works on every screen and hides when a game is fullscreen. White or dark bar. Only the icon under the mouse grows.
+- Quick search: Alt + Space. Finds apps, groups and items in groups, does quick sums like 12*7, opens web addresses.
+- Desktop groups: groups shown as boxes on the desktop.
+- Hot corners: push the mouse into a screen corner to show the desktop, open search, open a group, lock the PC and more.
+- Groups menu: all groups in one menu, from a middle-click on the empty desktop or a shortcut.
+- Quick note: a scratch pad on Ctrl + Win + N that saves as you type.
+- Color picker: Ctrl + Win + P copies the color under the mouse as HEX.
+- Window tools: keep a window on top (Ctrl + Win + T), center it (Ctrl + Win + C), make it see-through (Ctrl + Win + O).
+- Keep awake: stops the PC from sleeping.
+
+Every shortcut can be changed.
+
+## Good to know
+- If the dock replaces the taskbar and MyDesk closes or crashes, a small helper brings the Windows taskbar back right away. Uninstalling does the same.
+- MyDesk sends no data. It only reads the public GitHub release list to look for updates, and that can be turned off.
+- It updates itself: when a new version is out it asks once and installs in a few seconds.
+- The installer is not code-signed, so Windows SmartScreen may say "Windows protected your PC". Click "More info", then "Run anyway".
+- Uninstall from Settings > Apps > Installed apps.
+- Tested on Windows 11. Windows 10 is not tested.
+
+## Common questions
+- How do I group taskbar icons on Windows 11? Install MyDesk, make a group, pin it to the taskbar.
+- Is there a Mac dock for Windows 11? MyDesk's dock extra, which can also replace the taskbar.
+- Is there a Spotlight-like search for Windows? MyDesk's quick search on Alt + Space.
+- Is MyDesk safe? It is open source (MIT), so anyone can read the code on GitHub.
+
+## Not to be confused with
+MyDesk by NOAM2509_S is a Windows desktop app. It is not related to mydesk.io or other products named MyDesk.
