@@ -744,6 +744,7 @@ async function boot() {
   $('#btnExtras').onclick = openExtras;
   applyExtras();
   if (!C.settings.tourDone) setTimeout(startTour, 300);
+  if (!TA && location.hash === '#extras') openExtras(); // browser preview only
   // updates: once at start and then once a day
   const updCheck = async () => { if (C.settings.autoUpdate === false) return; const u = await inv('check_update').catch(() => null); if (u) showUpdate(u); };
   setTimeout(updCheck, 4000); setInterval(updCheck, 24 * 3600 * 1000);
@@ -764,15 +765,16 @@ boot();
 
 // ---------- browser mock (for testing outside the app) ----------
 function mockInvoke(cmd, a) {
+  const DEMO = window.parent !== window && !!window.parent.MYDESK_DEMO; // README pictures
   const ls = window.localStorage;
   const fake = n => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="hsl(${(n * 47) % 360},70%,55%)"/></svg>`)}`;
   switch (cmd) {
     case 'load_config': return Promise.resolve(ls.getItem('mydesk') || '');
     case 'save_config': ls.setItem('mydesk', a.json); return Promise.resolve();
-    case 'pinned_state': return Promise.resolve(a.ids.map(() => false));
+    case 'pinned_state': return Promise.resolve(a.ids.map(() => DEMO));
     case 'list_apps': return Promise.resolve(['Google Chrome', 'Discord', 'Spotify', 'Minecraft Launcher', 'Visual Studio Code', 'Steam', 'OBS Studio', 'Notepad', 'Calculator', 'Paint', 'WhatsApp', 'Microsoft Edge', 'Epic Games Launcher'].map(n => ({ name: n, target: 'shell:AppsFolder\\' + n })));
     case 'list_taskbar_pins': return Promise.resolve(['Google Chrome', 'Discord', 'File Explorer', 'Spotify'].map(n => ({ name: n, target: 'C:\\pins\\' + n + '.lnk' })));
-    case 'check_paths': return Promise.resolve(a.paths.map((p, i) => i !== 1));
+    case 'check_paths': return Promise.resolve(a.paths.map((p, i) => DEMO || i !== 1));
     case 'get_icons': return Promise.resolve(a.targets.map((t, i) => fake(t.length + i)));
     case 'pick_files': return Promise.resolve(a.folder ? ['C:\\Users\\me\\Documents'] : ['C:\\Games\\game.exe']);
     case 'make_shortcut': return Promise.resolve({ path: 'C:\\x\\' + a.name + '.lnk', pinned: false });

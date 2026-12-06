@@ -23,10 +23,14 @@
 
 A group is one taskbar button that opens a small window with whatever you put in it - apps, games, files, folders and websites. Twenty icons at the bottom of the screen become a few tidy buttons like *Games*, *Work* and *Tools*.
 
+<p align="center"><img src="docs/popup.png" width="720" alt="A group opened from the taskbar"></p>
+
 - Make one from scratch, from the apps already on your taskbar, or from a suggestion (Games, Browsers, Chat...) based on what is installed.
 - Drag files and shortcuts in from File Explorer, add separators and headings, sort by name or by what you use most.
 - Open things with the mouse or the keyboard: `1`-`9`, arrow keys, or just start typing to search.
 - Right-click an item to run it as administrator, open its folder or copy its path.
+
+<p align="center"><img src="docs/manager.png" width="720" alt="Setting up a group in MyDesk"></p>
 
 ## Extras
 
@@ -45,6 +49,13 @@ All of these are **off** until you turn them on, and the Extras page has a searc
 | **Keep awake** | Stops the PC from sleeping during downloads, renders or long calls. |
 
 Every shortcut can be changed.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/search.png" alt="Quick search"><p align="center"><sub>Quick search</sub></p></td>
+<td width="50%"><img src="docs/extras.png" alt="The Extras page"><p align="center"><sub>The Extras page</sub></p></td>
+</tr>
+</table>
 
 ## Make it yours
 
