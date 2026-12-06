@@ -587,6 +587,7 @@ async function openSettings() {
   const body = document.createElement('div');
   body.innerHTML = `
     <div class="toggle"><div>Start with Windows<small>Recommended. Groups then open instantly when you click them.</small></div><div class="sw-t ${auto ? 'on' : ''}" data-k="auto"></div></div>
+    <div class="toggle"><div>Check for updates<small>Looks at MyDesk's GitHub page once a day and tells you when a new version is out. Nothing about you is sent.</small></div><div class="sw-t ${s.autoUpdate !== false ? 'on' : ''}" data-k="autoUpdate"></div></div>
     <div class="toggle"><div>Close after opening something<small>Hold Ctrl while clicking to keep the popup open.</small></div><div class="sw-t ${s.closeOnLaunch ? 'on' : ''}" data-k="closeOnLaunch"></div></div>
     <div class="h4">Popup look</div>
     <div class="field"><label>Style</label><div class="seg" id="sStyle"><button data-v="glass">Liquid Glass</button><button data-v="acrylic">Frosted (Acrylic)</button><button data-v="mica">Mica</button><button data-v="solid">Solid</button></div></div>
@@ -605,7 +606,8 @@ async function openSettings() {
     <div class="field"><label>Accent color</label><div class="swatches" id="sAppAcc"></div></div>
     <div class="h4">Backup</div>
     <div class="row"><button class="btn sm" id="sExport">${ico('download', 16)}Save a backup</button><button class="btn sm" id="sImport">${ico('upload', 16)}Restore a backup</button></div>
-    <div style="margin-top:18px;color:var(--dim);font-size:12.5px">MyDesk 1.2.0 · by <b style="color:var(--text)">NOAM2509_S</b><br>Closing the main window keeps MyDesk running next to the clock - it is needed for the groups to open.</div>`;
+    <div class="row" style="margin-top:14px"><button class="btn sm" id="sUpd">${ico('refresh', 16)}Check for updates now</button><span id="sUpdS" style="color:var(--dim);font-size:12.5px"></span></div>
+    <div style="margin-top:18px;color:var(--dim);font-size:12.5px">MyDesk 1.2.1 · by <b style="color:var(--text)">NOAM2509_S</b><br>Closing the main window keeps MyDesk running next to the clock - it is needed for the groups to open.</div>`;
   body.querySelectorAll('.sw-t').forEach(t => t.onclick = async () => {
     const k = t.dataset.k;
     if (k === 'auto') { const on = await inv('set_autostart', { on: !t.classList.contains('on') }); t.classList.toggle('on', on); return; }
@@ -628,6 +630,11 @@ async function openSettings() {
   body.querySelector('#sAppTheme').addEventListener('click', applyAppTheme);
   colorPicker(body.querySelector('#sAppAcc'), s.appAccent || 'default', v => { s.appAccent = v; save({ icon: false, shortcut: false }); applyAppTheme(); }, false);
   segIn('#sTheme', 'theme', 'system'); segIn('#sAnim', 'anim', 'slide'); segIn('#sPos', 'pos', 'taskbar'); segIn('#sRound', 'round', 'round');
+  body.querySelector('#sUpd').onclick = async () => {
+    const st = body.querySelector('#sUpdS'); st.textContent = 'Checking…';
+    const u = await inv('check_update').catch(() => null);
+    if (u) { st.textContent = ''; showUpdate.manual = true; showUpdate(u); } else st.textContent = 'You have the newest version.';
+  };
   body.querySelector('#sExport').onclick = async () => { if (await inv('export_backup', { json: JSON.stringify(C, null, 2) })) toast('Backup saved'); };
   body.querySelector('#sImport').onclick = async () => {
     const raw = await inv('import_backup'); if (!raw) return;
@@ -696,6 +703,21 @@ listen('tauri://drag-drop', e => {
 });
 listen('select-group', e => { if (C.groups.some(g => g.id === e.payload)) select(e.payload); });
 
+// ---------- updates ----------
+function showUpdate(u) {
+  if (C.settings.skipVersion === u.version && !showUpdate.manual) return;
+  let bar = $('#updBar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'updBar'; document.body.append(bar); }
+  bar.innerHTML = `${ico('download', 18)}<div class="grow"><b>MyDesk ${esc(u.version)} is out</b><small>Install it now - MyDesk closes for a few seconds and opens again.</small></div>
+    <button class="btn ghost sm" id="updLater">Later</button><button class="btn pri sm" id="updGo">Update</button>`;
+  bar.querySelector('#updLater').onclick = () => { C.settings.skipVersion = u.version; save({ icon: false, shortcut: false }); bar.remove(); };
+  bar.querySelector('#updGo').onclick = async () => {
+    const b = bar.querySelector('#updGo'); b.disabled = true; b.textContent = 'Downloading…';
+    try { await inv('install_update', { url: u.url }); b.textContent = 'Installing…'; }
+    catch (e) { b.disabled = false; b.textContent = 'Update'; toast('Could not update: ' + e); }
+  };
+}
+
 // ---------- boot ----------
 async function boot() {
   $('#btnNew').innerHTML = ico('plus', 16) + 'New group';
@@ -722,6 +744,9 @@ async function boot() {
   $('#btnExtras').onclick = openExtras;
   applyExtras();
   if (!C.settings.tourDone) setTimeout(startTour, 300);
+  // updates: once at start and then once a day
+  const updCheck = async () => { if (C.settings.autoUpdate === false) return; const u = await inv('check_update').catch(() => null); if (u) showUpdate(u); };
+  setTimeout(updCheck, 4000); setInterval(updCheck, 24 * 3600 * 1000);
   // pinned state can change while we are open (the user unpins)
   setInterval(async () => {
     if (document.hidden || !C.groups.length) return;

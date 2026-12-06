@@ -1,6 +1,6 @@
 [package]
 name = "mydesk"
-version = "1.2.0"
+version = "1.2.1"
 description = "MyDesk - taskbar folder groups and desktop customization"
 authors = ["NOAM2509_S"]
 edition = "2021"

@@ -707,6 +707,74 @@ fn quit_app(app: AppHandle) {
     app.exit(0);
 }
 
+// ---------------- updates (GitHub Releases of NOAM2509S/MyDesk) ----------------
+
+#[derive(serde::Serialize)]
+struct UpdateInfo {
+    version: String,
+    url: String,
+    notes: String,
+}
+
+fn ver(v: &str) -> Vec<u32> {
+    v.trim().trim_start_matches(['v', 'V']).split('.').map(|p| p.chars().take_while(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0)).collect()
+}
+
+/// Is there a newer MyDesk on GitHub? (only the public release list is read, nothing is sent)
+#[tauri::command]
+async fn check_update() -> Option<UpdateInfo> {
+    let resp = ureq::get("https://api.github.com/repos/NOAM2509S/MyDesk/releases/latest")
+        .set("User-Agent", "MyDesk-updater")
+        .set("Accept", "application/vnd.github+json")
+        .timeout(std::time::Duration::from_secs(8))
+        .call()
+        .ok()?;
+    let v: serde_json::Value = serde_json::from_str(&resp.into_string().ok()?).ok()?;
+    let tag = v["tag_name"].as_str()?.to_string();
+    if ver(&tag) <= ver(env!("CARGO_PKG_VERSION")) {
+        return None;
+    }
+    let url = v["assets"].as_array()?.iter().filter_map(|a| a["browser_download_url"].as_str()).find(|u| u.to_lowercase().ends_with("-setup.exe"))?.to_string();
+    dlog(&format!("update available: {tag}"));
+    Some(UpdateInfo { version: tag.trim_start_matches(['v', 'V']).to_string(), url, notes: v["body"].as_str().unwrap_or("").to_string() })
+}
+
+/// Downloads the new installer, installs it quietly once MyDesk has closed, then starts MyDesk again.
+#[tauri::command]
+async fn install_update(app: AppHandle, url: String) -> Result<(), String> {
+    use std::io::Read;
+    use std::os::windows::process::CommandExt;
+    if !url.starts_with("https://github.com/NOAM2509S/MyDesk/releases/download/") {
+        return Err("Not a MyDesk download".into());
+    }
+    let resp = ureq::get(&url).set("User-Agent", "MyDesk-updater").timeout(std::time::Duration::from_secs(120)).call().map_err(|e| e.to_string())?;
+    let mut bytes = Vec::new();
+    resp.into_reader().take(200 * 1024 * 1024).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    if bytes.len() < 100_000 || &bytes[..2] != b"MZ" {
+        return Err("The download did not look like an installer".into());
+    }
+    let dir = std::env::temp_dir().join("MyDeskUpdate");
+    let _ = std::fs::create_dir_all(&dir);
+    let setup = dir.join("MyDesk-setup.exe");
+    std::fs::write(&setup, &bytes).map_err(|e| e.to_string())?;
+    let me = std::env::current_exe().map_err(|e| e.to_string())?;
+    // wait for MyDesk to close, install silently, start the new MyDesk
+    let script = format!("timeout /t 2 /nobreak >nul & \"{}\" /S & start \"\" \"{}\" --hidden", setup.display(), me.display());
+    std::process::Command::new("cmd").args(["/c", &script]).creation_flags(0x0800_0000 | 0x0000_0008).spawn().map_err(|e| e.to_string())?;
+    dlog("update: installer started, closing");
+    let a2 = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        a2.exit(0);
+    });
+    Ok(())
+}
+
+#[tauri::command]
+fn app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
 fn main() {
     // helper modes that run without any window (before the single-instance check)
     {
@@ -808,7 +876,10 @@ fn main() {
             fetch_favicon,
             export_backup,
             import_backup,
-            known_folder
+            known_folder,
+            check_update,
+            install_update,
+            app_version
         ])
         .setup(|app| {
             win::com();
