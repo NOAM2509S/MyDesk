@@ -77,21 +77,55 @@
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--dim); font-size: 14px; display: flex; gap: 18px; flex-wrap: wrap; }
   footer .r { margin-left: auto; }
   @media (max-width: 820px) { .split, .split.flip { grid-template-columns: 1fr; gap: 24px; } .split.flip .tx { order: 0; } .grid, .steps { grid-template-columns: 1fr; } .facts { gap: 24px; } header.top nav { display: none; } }
+
+  /* ---- polish ---- */
+  body { overflow-x: hidden; }
+  .bar { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.6) blur(16px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .bar.scrolled { border-bottom-color: var(--line); }
+  header.top { padding: 14px 0; }
+  .navDl { margin-left: 22px; padding: 7px 14px; font-size: 14px; }
+  .glow { position: absolute; top: -260px; left: 50%; width: 100vw; transform: translateX(-50%); height: 1000px; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); z-index: -1; pointer-events: none;
+    background: radial-gradient(600px 360px at 22% 30%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 70%),
+                radial-gradient(520px 320px at 80% 18%, color-mix(in srgb, #8e8cd8 22%, transparent), transparent 70%),
+                radial-gradient(700px 300px at 50% 75%, color-mix(in srgb, #00b7c3 12%, transparent), transparent 70%); }
+  .heroBox { position: relative; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; color: var(--dim); margin-bottom: 22px; }
+  .pill b { background: var(--acc); color: #fff; border-radius: 99px; padding: 1px 9px; font-size: 12px; }
+  @media (prefers-color-scheme: dark) { .pill b { color: #04121d; } }
+  .pill:hover { text-decoration: none; color: var(--text); }
+  .heroShot { border-radius: 16px; box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 30px 80px color-mix(in srgb, var(--acc) 28%, rgba(0,0,0,.2)); }
+  .btn svg { width: 17px; height: 17px; }
+  .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); margin-bottom: 10px; }
+  section.alt { background: var(--card); }
+  @media (prefers-color-scheme: dark) { section.alt { background: #18191d; } }
+  .shot { border-radius: 14px; border: 1px solid var(--line); }
+  .card { transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .grid .card:hover, .steps .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.08); border-color: color-mix(in srgb, var(--acc) 35%, var(--line)); }
+  .card .ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--acc2); color: var(--acc); margin-bottom: 12px; }
+  .card .ic svg { width: 19px; height: 19px; }
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  .cta .box { padding: 56px 24px; border-radius: 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 14%, var(--card)), var(--card)); border: 1px solid var(--line); }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="bar"><div class="wrap">
   <header class="top">
     <img src="logo.png" alt="">
     <b>MyDesk</b>
     <nav><button data-go="how">How it works</button><button data-go="dock">Dock</button><button data-go="extras">Extras</button><button data-go="faq">FAQ</button><a href="https://github.com/NOAM2509S/MyDesk">GitHub</a></nav>
+    <a class="btn pri navDl" href="https://github.com/NOAM2509S/MyDesk/releases/latest">Download</a>
   </header>
+</div></div>
+<div class="wrap heroBox"><div class="glow"></div>
 
   <div class="hero">
+    <a class="pill" href="https://github.com/NOAM2509S/MyDesk/releases/latest"><b>New</b>1.2.1 updates itself</a>
     <h1>Your Windows taskbar,<br>organized.</h1>
     <p>Group taskbar icons into folders, swap the taskbar for a Mac-style dock, and open any app in two keystrokes. Free for Windows 11.</p>
     <div class="btns">
-      <a class="btn pri" href="https://github.com/NOAM2509S/MyDesk/releases/latest">Download for Windows</a>
+      <a class="btn pri" href="https://github.com/NOAM2509S/MyDesk/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.5l7.5-1v8H3zM11.5 3.4L21 2v9.5h-9.5zM3 12.5h7.5v8L3 19.5zM11.5 12.5H21V22l-9.5-1.4z"/></svg>Download for Windows</a>
       <a class="btn" href="https://github.com/NOAM2509S/MyDesk">View on GitHub</a>
     </div>
     <div class="small">Free and open source · Updates itself · No account, nothing tracked</div>
@@ -105,9 +139,10 @@
   </div>
 </div>
 
-<section id="how">
+<section id="how" class="alt">
   <div class="wrap">
-    <h2>How it works</h2>
+    <span class="eyebrow">Get started</span>
+      <h2>How it works</h2>
     <p class="lead">Set up takes about a minute. A short tour on first start walks you through it.</p>
     <div class="steps">
       <div class="card"><i>1</i><b>Make a group</b><span>Pick apps from your PC, move the ones already on your taskbar, or start from a ready-made group like Games or Browsers. Drop in files, folders and websites too.</span></div>
@@ -120,6 +155,7 @@
 <section id="groups">
   <div class="wrap split">
     <div class="tx">
+      <span class="eyebrow">Groups</span>
       <h2>Groups on the taskbar</h2>
       <p class="lead">One taskbar button opens a small window with whatever you put in it - apps, games, files, folders and websites.</p>
       <ul class="points">
@@ -133,9 +169,10 @@
   </div>
 </section>
 
-<section id="yours">
+<section id="yours" class="alt">
   <div class="wrap split flip">
     <div class="tx">
+      <span class="eyebrow">Your style</span>
       <h2>Make it look like yours</h2>
       <p class="lead">Every group gets its own icon, colors and layout, and the popup can look the way you like.</p>
       <ul class="points">
@@ -153,6 +190,7 @@
 <section id="dock">
   <div class="wrap split flip">
     <div class="tx">
+      <span class="eyebrow">Dock</span>
       <h2>A dock, like on a Mac</h2>
       <p class="lead">Turn it on and your taskbar apps sit in a clean bar at the edge of the screen, in the same order.</p>
       <ul class="points">
@@ -166,20 +204,21 @@
   </div>
 </section>
 
-<section id="extras">
+<section id="extras" class="alt">
   <div class="wrap">
-    <h2>Extras, when you want them</h2>
+    <span class="eyebrow">Extras</span>
+      <h2>Extras, when you want them</h2>
     <p class="lead">Everything here is off until you turn it on.</p>
     <div class="grid">
-      <div class="card"><b>Quick search</b><span><kbd>Alt</kbd> + <kbd>Space</kbd>, type, <kbd>Enter</kbd>. Apps, groups, sums and websites.</span></div>
-      <div class="card"><b>Hot corners</b><span>Push the mouse into a corner to show the desktop, open search or lock the PC.</span></div>
-      <div class="card"><b>Desktop groups</b><span>Your groups as boxes right on the desktop.</span></div>
-      <div class="card"><b>Quick note</b><span>A scratch pad on a shortcut that saves as you type.</span></div>
-      <div class="card"><b>Color picker</b><span>Point at anything and get its color, copied as HEX.</span></div>
-      <div class="card"><b>Window tools</b><span>Keep a window on top, center it, or make it see-through.</span></div>
-      <div class="card"><b>Keep awake</b><span>No sleep during downloads, renders or long calls.</span></div>
-      <div class="card"><b>Groups menu</b><span>All your groups in one menu from a middle click on the desktop.</span></div>
-      <div class="card"><b>Volume on the dock</b><span>Scroll over the dock to turn the sound up or down.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></div><b>Quick search</b><span><kbd>Alt</kbd> + <kbd>Space</kbd>, type, <kbd>Enter</kbd>. Apps, groups, sums and websites.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M9 15l6-6M10 9h5v5"/></svg></div><b>Hot corners</b><span>Push the mouse into a corner to show the desktop, open search or lock the PC.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><rect x="6" y="7" width="5" height="4" rx="1"/><path d="M8 21h8"/></svg></div><b>Desktop groups</b><span>Your groups as boxes right on the desktop.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 11h8M8 15h6"/></svg></div><b>Quick note</b><span>A scratch pad on a shortcut that saves as you type.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5-9 9H5.5v-5z"/><path d="M12 7l5 5"/></svg></div><b>Color picker</b><span>Point at anything and get its color, copied as HEX.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M12 13v4M10 15l2-2 2 2"/></svg></div><b>Window tools</b><span>Keep a window on top, center it, or make it see-through.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M11 3v2"/></svg></div><b>Keep awake</b><span>No sleep during downloads, renders or long calls.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div><b>Groups menu</b><span>All your groups in one menu from a middle click on the desktop.</span></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 7a7 7 0 0 1 0 10"/></svg></div><b>Volume on the dock</b><span>Scroll over the dock to turn the sound up or down.</span></div>
     </div>
     <img class="shot" style="margin-top:36px" src="search.png" alt="Quick search, opened with Alt + Space" loading="lazy" width="1650" height="960">
   </div>
@@ -187,7 +226,8 @@
 
 <section id="keys">
   <div class="wrap">
-    <h2>Keyboard shortcuts</h2>
+    <span class="eyebrow">Shortcuts</span>
+      <h2>Keyboard shortcuts</h2>
     <p class="lead">The extras ones work only after you turn the extra on, and every one of them can be changed.</p>
     <table class="keys">
       <tr><td><kbd>Alt</kbd> + <kbd>Space</kbd></td><td>Quick search</td></tr>
@@ -203,9 +243,10 @@
   </div>
 </section>
 
-<section id="new">
+<section id="new" class="alt">
   <div class="wrap">
-    <h2>What's new</h2>
+    <span class="eyebrow">Updates</span>
+      <h2>What's new</h2>
     <div class="news">
       <div><b>1.2.1</b><span>MyDesk now updates itself. Clicks pass through the empty space above the dock, and only the icon under the mouse grows.</span></div>
       <div><b>1.2.0</b><span>The dock: it can replace the taskbar, works on every screen, shows open apps and hides over fullscreen games. Quick search, quick note, color picker, window tools and keep awake.</span></div>
@@ -216,7 +257,8 @@
 
 <section id="faq" class="faq">
   <div class="wrap">
-    <h2>Questions</h2>
+    <span class="eyebrow">Help</span>
+      <h2>Questions</h2>
     <details><summary>Windows says "Windows protected your PC". Is it safe?</summary><p>That message shows for apps that are not code-signed, which costs money every year. MyDesk is open source, so anyone can read the code. Click <b>More info</b>, then <b>Run anyway</b>.</p></details>
     <details><summary>How do I put a group on the taskbar?</summary><p>Open the group in MyDesk and click <b>Pin to taskbar</b>. In the File Explorer window that opens, right-click the shortcut and choose <b>Pin to taskbar</b>. Windows does not let apps pin themselves, so this is a one-time step per group.</p></details>
     <details><summary>What if I want my normal taskbar back?</summary><p>Turn off "Replace the Windows taskbar" in Extras and it comes back exactly as it was. If MyDesk ever closes or crashes, a tiny helper brings it back right away, and uninstalling does the same.</p></details>
@@ -230,11 +272,11 @@
 </section>
 
 <section class="cta">
-  <div class="wrap">
+  <div class="wrap"><div class="box">
     <h2>Give your taskbar some room</h2>
     <p class="lead" style="margin:0 auto 26px">Free, open source, and updates itself.</p>
-    <a class="btn pri" href="https://github.com/NOAM2509S/MyDesk/releases/latest">Download MyDesk</a>
-  </div>
+    <a class="btn pri" href="https://github.com/NOAM2509S/MyDesk/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.5l7.5-1v8H3zM11.5 3.4L21 2v9.5h-9.5zM3 12.5h7.5v8L3 19.5zM11.5 12.5H21V22l-9.5-1.4z"/></svg>Download MyDesk</a>
+  </div></div>
 </section>
 
 <div class="wrap">
@@ -249,6 +291,10 @@
   // menu: scroll to the section, keep the address clean
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' }));
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  const bar = document.querySelector('.bar');
+  addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 8), { passive: true });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('section .wrap > *, .heroShot').forEach(el => { el.classList.add('reveal'); io.observe(el); });
 </script>
 </body>
 </html>
