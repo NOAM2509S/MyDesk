@@ -46,6 +46,38 @@ function calcValue(q) {
   if (!/^[\d\s.+\-*/()%^]+$/.test(q) || !/\d\s*[+\-*/%^]\s*[\d(]/.test(q)) return null;
   try { const v = Function('"use strict";return (' + q.replace(/\^/g, '**') + ')')(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch { return null; }
 }
+// KNOWN_SITES (sites.js): well-known sites that scammers copy with one or two letters changed
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function typoOf(url) {
+  let u; try { u = new URL(url); } catch { return null; }
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  for (const real of KNOWN_SITES) {
+    if (host === real || host.endsWith('.' + real)) return null;
+  }
+  const labels = host.split('.');
+  for (const real of KNOWN_SITES) {
+    const parts = real.split('.'), n = parts.length, name = parts[0], suffix = parts.slice(1).join('.');
+    // short names (x.com, ea.com, hp.com) sit one letter away from lots of real sites, so they are not checked
+    if (name.length < 5 || labels.length < n) continue;
+    // same name with another ending (google.de) is a real site; only a changed name with the same ending is a typo
+    if (labels.slice(-n + 1).join('.') !== suffix) continue;
+    const dist = editDistance(labels[labels.length - n], name);
+    if (dist > 0 && dist <= (name.length >= 10 ? 2 : 1)) {
+      const fixedHost = labels.slice(0, -n).concat(real).join('.');
+      u.hostname = (u.hostname.toLowerCase().startsWith('www.') ? 'www.' : '') + fixedHost;
+      return { real, fixed: u.href.replace(/\/$/, '') };
+    }
+  }
+  return null;
+}
 function searchResults() {
   const q = query.trim().toLowerCase();
   if (!q) {
@@ -64,8 +96,15 @@ function searchResults() {
   const v = calcValue(query.trim());
   if (v !== null) res.unshift({ name: '= ' + v.toLocaleString('en-US', { maximumFractionDigits: 10 }), kind: 'calc', value: String(v), svg: SVG.calc, sub: 'Enter copies it' });
   const raw = query.trim();
-  if (/^[a-z]:\\/i.test(raw) || /^https?:\/\//i.test(raw) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(raw))
-    res.push({ name: 'Open ' + raw, kind: 'go', target: /^[a-z]:\\|^https?:/i.test(raw) ? raw : 'https://' + raw, svg: SVG.go, sub: '' });
+  if (/^[a-z]:\\/i.test(raw) || /^https?:\/\//i.test(raw) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(raw)) {
+    const target = /^[a-z]:\\|^https?:/i.test(raw) ? raw : 'https://' + raw;
+    const typo = /^https?:/i.test(target) && typoOf(target);
+    if (typo) {
+      // scammers buy misspelled addresses (githut.io, gooogle.com); offer the real one first
+      res.unshift({ name: 'Open ' + typo.fixed.replace(/^https:\/\//, ''), kind: 'go', target: typo.fixed, svg: SVG.go, sub: `Did you mean ${typo.real}?` });
+      res.push({ name: 'Open ' + raw + ' anyway', kind: 'go', target, svg: SVG.go, sub: `Careful: looks like a misspelling of ${typo.real}` });
+    } else res.push({ name: 'Open ' + raw, kind: 'go', target, svg: SVG.go, sub: '' });
+  }
   if (C.settings?.extras?.search?.web !== false) res.push({ name: `Search the web for "${raw}"`, kind: 'web', target: 'https://www.google.com/search?q=' + encodeURIComponent(raw), svg: SVG.web, sub: '' });
   return res.slice(0, 8);
 }
@@ -302,6 +341,13 @@ document.addEventListener('keydown', e => {
   if (e.key.length === 1 && !e.ctrlKey && !e.altKey && (query || G.id === '__search__' || !/[0-9]/.test(e.key))) { e.preventDefault(); query += e.key; render(); }
 });
 document.addEventListener('contextmenu', e => e.preventDefault());
+// Ctrl+V pastes into the search, so addresses do not have to be typed by hand
+document.addEventListener('paste', e => {
+  if (!G || menuFor || G.id === '__note__' || G.id === '__color__') return;
+  const t = (e.clipboardData?.getData('text') || '').replace(/\s+/g, ' ').trim();
+  if (!t) return;
+  e.preventDefault(); query += t.slice(0, 300); render();
+});
 
 listen('show-group', async () => { const id = await inv('popup_take'); if (id) open(id); });
 listen('popup-hidden', () => { setSel(-1); query = ''; menuFor = null; document.body.classList.remove('in'); });

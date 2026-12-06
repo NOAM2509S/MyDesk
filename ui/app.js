@@ -607,7 +607,7 @@ async function openSettings() {
     <div class="h4">Backup</div>
     <div class="row"><button class="btn sm" id="sExport">${ico('download', 16)}Save a backup</button><button class="btn sm" id="sImport">${ico('upload', 16)}Restore a backup</button></div>
     <div class="row" style="margin-top:14px"><button class="btn sm" id="sUpd">${ico('refresh', 16)}Check for updates now</button><span id="sUpdS" style="color:var(--dim);font-size:12.5px"></span></div>
-    <div style="margin-top:18px;color:var(--dim);font-size:12.5px">MyDesk 1.2.1 · by <b style="color:var(--text)">NOAM2509_S</b><br>Closing the main window keeps MyDesk running next to the clock - it is needed for the groups to open.</div>`;
+    <div style="margin-top:18px;color:var(--dim);font-size:12.5px">MyDesk 1.2.2 · by <b style="color:var(--text)">NOAM2509_S</b><br>Closing the main window keeps MyDesk running next to the clock - it is needed for the groups to open.</div>`;
   body.querySelectorAll('.sw-t').forEach(t => t.onclick = async () => {
     const k = t.dataset.k;
     if (k === 'auto') { const on = await inv('set_autostart', { on: !t.classList.contains('on') }); t.classList.toggle('on', on); return; }

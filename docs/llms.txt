@@ -5,7 +5,7 @@
 - Website: https://noam2509s.github.io/MyDesk/
 - Download (latest installer): https://github.com/NOAM2509S/MyDesk/releases/latest
 - Source code: https://github.com/NOAM2509S/MyDesk
-- Current version: 1.2.1
+- Current version: 1.2.2
 - Platform: Windows 11, 64-bit. Installer is about 2.5 MB. Built with Tauri 2 and Rust.
 - Price: free.
 
@@ -18,7 +18,7 @@ To put a group on the taskbar: open it in MyDesk, click "Pin to taskbar", then r
 
 ### Extras (all off until turned on, in the Extras page)
 - Dock: the taskbar apps in a Mac-style bar, in the same order as the taskbar. A dot under open apps, a line under the active one. Click to bring an app to the front, click again to minimize, right-click for more. It can replace the Windows taskbar (with Start button, clock and tray), works on every screen and hides when a game is fullscreen. White or dark bar. Only the icon under the mouse grows.
-- Quick search: Alt + Space. Finds apps, groups and items in groups, does quick sums like 12*7, opens web addresses.
+- Quick search: Alt + Space. Finds apps, groups and items in groups, does quick sums like 12*7, opens web addresses and warns when an address looks like a misspelling of a well-known site.
 - Desktop groups: groups shown as boxes on the desktop.
 - Hot corners: push the mouse into a screen corner to show the desktop, open search, open a group, lock the PC and more.
 - Groups menu: all groups in one menu, from a middle-click on the empty desktop or a shortcut.
